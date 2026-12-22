@@ -189,6 +189,9 @@ function BookingModal({ isOpen, onClose }) {
                       {loading ? 'SENDING...' : submitFailed ? 'Try Again' : 'Confirm Booking'}
                     </span>
                   </button>
+                  <p className="font-body text-xs text-text-secondary text-center">
+                    We use these details only to reply to you. <a href="/privacy-policy" target="_blank" className="text-primary underline underline-offset-4">Privacy Policy</a>
+                  </p>
                 </form>
               </>
             ) : (

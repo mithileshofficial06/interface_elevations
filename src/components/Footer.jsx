@@ -105,10 +105,11 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/5">
-        <div className="max-w-container mx-auto px-6 py-5 flex items-center justify-center">
+        <div className="max-w-container mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-center gap-x-8 gap-y-3">
           <p className="font-body text-xs text-text-muted tracking-wide text-center">
             Designed with precision. Built with trust.
           </p>
+          <a href="/privacy-policy" className="font-body text-xs text-text-secondary underline underline-offset-4 hover:text-primary transition-colors duration-300">Privacy Policy</a>
         </div>
       </div>
     </footer>
