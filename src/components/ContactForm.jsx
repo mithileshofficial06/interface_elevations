@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { sendEnquiry, validateEnquiry, whatsAppLink } from '@/lib/enquiry';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +17,7 @@ function BookingModal({ isOpen, onClose }) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
+  const [submitFailed, setSubmitFailed] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -30,7 +31,7 @@ function BookingModal({ isOpen, onClose }) {
   const handleClose = () => {
     gsap.to(formRef.current, { opacity: 0, y: 30, scale: 0.95, duration: 0.25, ease: 'power2.in' });
     gsap.to(overlayRef.current, { opacity: 0, duration: 0.3, delay: 0.1, ease: 'power2.in', onComplete: () => {
-      setShowSuccess(false); setLoading(false); setErrors({}); setSubmitError('');
+      setShowSuccess(false); setLoading(false); setErrors({}); setSubmitFailed(false);
       setFormData({ name: '', phone: '', email: '', service: '', location: '', message: '' });
       onClose();
     }});
@@ -38,15 +39,9 @@ function BookingModal({ isOpen, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitError('');
+    setSubmitFailed(false);
 
-    // Field validation
-    const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Full name is required';
-    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
-    if (!formData.email.trim()) newErrors.email = 'Email is required';
-    if (!formData.service) newErrors.service = 'Please select a service';
-    if (!formData.location.trim()) newErrors.location = 'Location is required';
+    const newErrors = validateEnquiry(formData);
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -56,30 +51,20 @@ function BookingModal({ isOpen, onClose }) {
     setLoading(true);
 
     try {
-      await fetch(SHEET_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name,
-          phone: formData.phone,
-          email: formData.email,
-          service: formData.service,
-          location: formData.location,
-          message: formData.message,
-        }),
-      });
-
-      // Show success (no-cors always resolves as opaque, so we treat it as success)
-      gsap.to(formRef.current, { opacity: 0, scale: 0.95, duration: 0.3, ease: 'power2.in', onComplete: () => {
-        setLoading(false);
-        setShowSuccess(true);
-        gsap.fromTo(formRef.current, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.7)' });
-      }});
-    } catch (error) {
+      await sendEnquiry(SHEET_URL, formData);
+    } catch {
       setLoading(false);
-      setSubmitError('Something went wrong. Please try again.');
+      setSubmitFailed(true);
+      window.dispatchEvent(new CustomEvent('enquiry', { detail: 'failed' }));
+      return;
     }
+
+    window.dispatchEvent(new CustomEvent('enquiry', { detail: 'sent' }));
+    gsap.to(formRef.current, { opacity: 0, scale: 0.95, duration: 0.3, ease: 'power2.in', onComplete: () => {
+      setLoading(false);
+      setShowSuccess(true);
+      gsap.fromTo(formRef.current, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.7)' });
+    }});
   };
 
   const handleChange = (e) => {
@@ -128,7 +113,7 @@ function BookingModal({ isOpen, onClose }) {
                     <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="Your phone number" className="form-input-enhanced w-full px-4 py-3 font-body text-sm placeholder-text-muted" style={{ ...inputStyle, ...(errors.phone ? { borderColor: '#ef4444' } : {}) }} />
                     {errors.phone && <p className="text-[#ef4444] text-xs mt-1 font-body">{errors.phone}</p>}</div>
 
-                  <div><label className="block font-heading text-xs tracking-[0.15em] uppercase text-text-muted mb-2">Email Address <span className="text-primary">*</span></label>
+                  <div><label className="block font-heading text-xs tracking-[0.15em] uppercase text-text-muted mb-2">Email Address <span className="text-text-muted text-[10px]">(optional)</span></label>
                     <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Your email address" className="form-input-enhanced w-full px-4 py-3 font-body text-sm placeholder-text-muted" style={{ ...inputStyle, ...(errors.email ? { borderColor: '#ef4444' } : {}) }} />
                     {errors.email && <p className="text-[#ef4444] text-xs mt-1 font-body">{errors.email}</p>}</div>
 
@@ -179,9 +164,14 @@ function BookingModal({ isOpen, onClose }) {
                     <textarea name="message" rows={2} value={formData.message} onChange={handleChange} placeholder="Any additional details about your project" className="form-input-enhanced w-full px-4 py-3 font-body text-sm placeholder-text-muted resize-none" style={inputStyle} /></div>
 
                   {/* Submit error message */}
-                  {submitError && (
-                    <div className="py-2 px-4 text-center text-sm font-body" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444' }}>
-                      {submitError}
+                  {submitFailed && (
+                    <div role="alert" className="p-4 text-center font-body text-sm text-white" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.4)' }}>
+                      <p>Sorry, your request was not sent. Please send it on WhatsApp instead. Your details are already filled in.</p>
+                      <a href={whatsAppLink(formData)} target="_blank" rel="noopener noreferrer"
+                        className="mt-3 inline-block w-full py-3 font-heading font-bold text-sm tracking-[0.1em] uppercase text-white" style={{ background: '#128C4A' }}>
+                        Send on WhatsApp
+                      </a>
+                      <p className="mt-3 text-text-secondary">Or call <a href="tel:+919003296999" className="text-primary underline">+91 9003296999</a></p>
                     </div>
                   )}
 
@@ -196,7 +186,7 @@ function BookingModal({ isOpen, onClose }) {
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                         </svg>
                       )}
-                      {loading ? 'SENDING...' : 'Confirm Booking'}
+                      {loading ? 'SENDING...' : submitFailed ? 'Try Again' : 'Confirm Booking'}
                     </span>
                   </button>
                 </form>
