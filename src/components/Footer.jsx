@@ -122,15 +122,15 @@ export default function Footer() {
               Contact Info
             </h4>
             <div className="flex flex-col gap-3 font-body text-sm text-text-secondary md:items-end">
-              <p>📍 201/6, North Usman Road, T. Nagar, Chennai 600017</p>
+              <p>201/6, North Usman Road, T. Nagar, Chennai 600017</p>
               <a href="mailto:interfaceeands@gmail.com" className="hover:text-primary transition-colors duration-300">
-                📧 interfaceeands@gmail.com
+                interfaceeands@gmail.com
               </a>
               <a href="tel:+919003296999" className="hover:text-primary transition-colors duration-300">
-                📞 +91 9003296999
+                +91 9003296999
               </a>
               <p className="text-xs text-text-muted mt-2">
-                🇮🇳 Serving Pan-India
+                Serving Pan-India
               </p>
             </div>
           </div>
