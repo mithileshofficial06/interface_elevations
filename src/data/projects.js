@@ -22,5 +22,5 @@ const PROJECTS = [
   { image: '/images/projects/WhatsApp Image 2026-04-02 at 22.57.03.jpeg', title: 'Outdoor LED Screen', location: 'Royapettah, Chennai', category: 'LED' },
 ];
 
-export const CATEGORIES = ['ALL', 'FACADE', 'SIGNAGE', 'LED', 'GLAZING'];
+export const CATEGORIES = ['ALL', 'FACADE', 'SIGNAGE', 'LED', 'GLAZING', 'CONSTRUCTION'];
 export default PROJECTS;

@@ -1,127 +1,119 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import PROJECTS from '@/data/projects';
-import { CONSTRUCTION_PROJECTS } from '@/data/construction';
+import PROJECTS, { CATEGORIES } from '@/data/projects';
+import { BUILDINGS, CONSTRUCTION_PROJECTS } from '@/data/construction';
+import ProjectLightbox, { encodePath } from './ProjectLightbox';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ─── Single Project Card (#15 hover) ─── */
-function ProjectCard({ project }) {
-  const encoded = project.image.split('/').map(s => encodeURIComponent(s)).join('/');
+const GALLERY = [
+  ...PROJECTS,
+  ...BUILDINGS.map(({ image, title }) => ({ image, title, category: 'CONSTRUCTION' })),
+  ...CONSTRUCTION_PROJECTS,
+];
 
+const ROW_SIZE = Math.ceil(PROJECTS.length / 3);
+const ROWS = [
+  { projects: PROJECTS.slice(0, ROW_SIZE), direction: 'left', speed: 45 },
+  { projects: PROJECTS.slice(ROW_SIZE, ROW_SIZE * 2), direction: 'right', speed: 50 },
+  { projects: PROJECTS.slice(ROW_SIZE * 2), direction: 'left', speed: 42 },
+  { projects: CONSTRUCTION_PROJECTS, direction: 'right', speed: 65 },
+];
+
+/* ─── Single Project Card (#15 hover) ─── */
+function ProjectCard({ project, onOpen, wide = false, copy = false }) {
   return (
-    <div
-      className="project-card group relative overflow-hidden rounded-lg cursor-pointer flex-shrink-0"
-      style={{
-        width: '320px',
-        height: '220px',
-        border: '1px solid rgba(244,161,3,0.15)',
-      }}
+    <button
+      type="button"
+      onClick={() => onOpen(project)}
+      tabIndex={copy ? -1 : undefined}
+      aria-label={`View photo: ${project.title}`}
+      className={`project-card group relative block h-[220px] overflow-hidden rounded-lg text-left ${wide ? 'w-full' : 'w-[320px] flex-shrink-0'}`}
+      style={{ border: '1px solid rgba(244,161,3,0.15)' }}
     >
       <Image
-        src={encoded}
-        alt={project.title}
+        src={encodePath(project.image)}
+        alt=""
         fill
-        sizes="320px"
+        sizes={wide ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' : '320px'}
         loading="eager"
         className="project-image object-cover"
       />
-      {/* Persistent gradient */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-      {/* Hover overlay (#15) */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500"
-        style={{ background: 'rgba(0,0,0,0.7)' }}
-      >
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-          <h3 className="font-heading font-bold text-base text-white mb-1 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-            {project.title}
-          </h3>
-          <p className="font-body text-xs text-white/80 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-75">
-            {project.location}
-          </p>
-        </div>
-      </div>
+      {/* Hover and focus: enlarge hint */}
+      <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-9 h-9 text-primary" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><line x1="21" y1="3" x2="14" y2="10" /><line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </span>
 
       {/* Category tag (#15 pulse) */}
-      <div className="absolute top-3 right-3 z-10">
-        <span
-          className="project-tag px-2.5 py-1 font-heading font-semibold text-[10px] tracking-[0.15em] uppercase rounded-sm"
-          style={{ background: 'rgba(244,161,3,0.9)', color: '#0B0B0B' }}
-        >
-          {project.category}
-        </span>
-      </div>
+      <span
+        className="project-tag absolute top-3 right-3 z-10 px-2.5 py-1 font-heading font-semibold text-[10px] tracking-[0.15em] uppercase rounded-sm"
+        style={{ background: 'rgba(244,161,3,0.9)', color: '#0B0B0B' }}
+      >
+        {project.category}
+      </span>
 
-      {/* Bottom info */}
-      <div className="absolute bottom-0 left-0 right-0 p-3 z-10">
-        <h3 className="font-heading font-bold text-sm text-white leading-tight truncate">
-          {project.title}
-        </h3>
-        <p className="font-body text-[11px] text-text-secondary mt-0.5 truncate">
-          {project.location}
-        </p>
-      </div>
-    </div>
+      <span className="absolute bottom-0 left-0 right-0 p-3 z-10">
+        <span className="block font-heading font-bold text-sm text-white leading-tight truncate">{project.title}</span>
+        {project.location && <span className="block font-body text-[11px] text-text-secondary mt-0.5 truncate">{project.location}</span>}
+      </span>
+    </button>
   );
 }
 
 /* ─── Scrolling Row ─── */
-function ScrollRow({ projects, direction = 'left', speed = 40 }) {
+function ScrollRow({ projects, direction, speed, paused, onOpen }) {
   const trackRef = useRef(null);
+  const tweenRef = useRef(null);
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    if (!trackRef.current) return;
+    // With reduced motion the row stays still and can be scrolled by hand
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const track = trackRef.current;
-    // Duplicate items for seamless loop
-    const totalWidth = track.scrollWidth / 2;
-
+    const GAP = 16; // gap-4
+    const totalWidth = (track.scrollWidth + GAP) / 2; // the cards are listed twice for a seamless loop
     const tween = gsap.to(track, {
       x: direction === 'left' ? -totalWidth : totalWidth,
       ease: 'none',
       repeat: -1,
       duration: speed,
       modifiers: {
-        x: gsap.utils.unitize(x => {
-          const val = parseFloat(x);
-          if (direction === 'left') {
-            return val % totalWidth;
-          } else {
-            // For right direction, start from -totalWidth and go to 0
-            return ((val % totalWidth) + totalWidth) % totalWidth - totalWidth;
-          }
+        x: gsap.utils.unitize((x) => {
+          const val = parseFloat(x) % totalWidth;
+          return direction === 'left' ? val : val - totalWidth;
         }),
       },
     });
-
-    // Slow on hover
-    const handleEnter = () => gsap.to(tween, { timeScale: 0.3, duration: 0.4 });
-    const handleLeave = () => gsap.to(tween, { timeScale: 1, duration: 0.4 });
-    track.addEventListener('mouseenter', handleEnter);
-    track.addEventListener('mouseleave', handleLeave);
-
-    return () => {
-      tween.kill();
-      track.removeEventListener('mouseenter', handleEnter);
-      track.removeEventListener('mouseleave', handleLeave);
-    };
+    tweenRef.current = tween;
+    return () => { tween.kill(); };
   }, [direction, speed]);
 
-  // Double the projects array for seamless looping
-  const doubled = [...projects, ...projects];
+  useEffect(() => {
+    if (tweenRef.current) gsap.to(tweenRef.current, { timeScale: paused || held ? 0 : 1, duration: 0.4, overwrite: true });
+  }, [paused, held]);
 
   return (
-    <div className="overflow-hidden w-full">
+    <div
+      className="overflow-hidden motion-reduce:overflow-x-auto w-full"
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHeld(true); }}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => { setHeld(false); e.currentTarget.scrollLeft = 0; }}
+    >
       <div ref={trackRef} className="flex gap-4 w-max">
-        {doubled.map((project, i) => (
-          <ProjectCard key={`${project.image}-${i}`} project={project} />
-        ))}
+        {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} />)}
+        <div className="flex gap-4 motion-reduce:hidden" aria-hidden="true">
+          {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} copy />)}
+        </div>
       </div>
     </div>
   );
@@ -133,12 +125,13 @@ export default function Projects() {
   const headingRef = useRef(null);
   const gridBgRef = useRef(null);
   const labelRef = useRef(null);
+  const [filter, setFilter] = useState('ALL');
+  const [paused, setPaused] = useState(false);
+  const [openIndex, setOpenIndex] = useState(null);
 
-  // Split projects into 3 rows
-  const rowSize = Math.ceil(PROJECTS.length / 3);
-  const row1 = PROJECTS.slice(0, rowSize);
-  const row2 = PROJECTS.slice(rowSize, rowSize * 2);
-  const row3 = PROJECTS.slice(rowSize * 2);
+  const showAll = filter === 'ALL';
+  const shown = showAll ? GALLERY : GALLERY.filter((project) => project.category === filter);
+  const openProject = (project) => setOpenIndex(shown.findIndex((p) => p.image === project.image));
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -166,6 +159,9 @@ export default function Projects() {
     return () => ctx.revert();
   }, []);
 
+  // The section changes height, so the animations further down need new positions
+  useEffect(() => { ScrollTrigger.refresh(); }, [filter]);
+
   return (
     <section ref={sectionRef} id="projects" className="relative py-20 md:py-28 overflow-hidden" style={{ backgroundColor: '#0B0B0B' }}>
       <div ref={gridBgRef} className="absolute inset-0 industrial-grid will-change-transform" aria-hidden="true" />
@@ -189,13 +185,42 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* 4 Scrolling Rows — full-bleed */}
-      <div className="relative z-10 flex flex-col gap-5">
-        <ScrollRow projects={row1} direction="left" speed={45} />
-        <ScrollRow projects={row2} direction="right" speed={50} />
-        <ScrollRow projects={row3} direction="left" speed={42} />
-        <ScrollRow projects={CONSTRUCTION_PROJECTS} direction="right" speed={65} />
+      <div className="relative z-10 max-w-container mx-auto px-6 mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects">
+        {CATEGORIES.map((category) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={filter === category}
+            onClick={() => setFilter(category)}
+            className={`min-h-[44px] px-4 font-heading font-semibold text-xs tracking-[0.1em] uppercase border transition-colors duration-200 ${filter === category ? 'bg-primary border-primary text-black' : 'border-primary/30 text-white hover:border-primary hover:text-primary'}`}
+          >
+            {category}
+          </button>
+        ))}
+        {showAll && (
+          <button
+            type="button"
+            onClick={() => setPaused(!paused)}
+            className="motion-reduce:hidden min-h-[44px] px-4 ml-auto font-body text-sm text-text-secondary underline underline-offset-4 hover:text-primary transition-colors duration-200"
+          >
+            {paused ? 'Resume movement' : 'Pause movement'}
+          </button>
+        )}
       </div>
+
+      {showAll ? (
+        <div className="relative z-10 flex flex-col gap-5">
+          {ROWS.map((row, i) => <ScrollRow key={i} {...row} paused={paused || openIndex !== null} onOpen={openProject} />)}
+        </div>
+      ) : (
+        <div className="relative z-10 max-w-container mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {shown.map((project) => <ProjectCard key={project.image} project={project} onOpen={openProject} wide />)}
+        </div>
+      )}
+
+      {openIndex !== null && (
+        <ProjectLightbox projects={shown} index={openIndex} onChange={setOpenIndex} onClose={() => setOpenIndex(null)} />
+      )}
     </section>
   );
 }
