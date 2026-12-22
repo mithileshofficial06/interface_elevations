@@ -5,6 +5,7 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import PROJECTS from '@/data/projects';
+import { CONSTRUCTION_PROJECTS } from '@/data/construction';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,6 +26,8 @@ function ProjectCard({ project }) {
         src={encoded}
         alt={project.title}
         fill
+        sizes="320px"
+        loading="eager"
         className="project-image object-cover"
       />
       {/* Persistent gradient */}
@@ -186,11 +189,12 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* 3 Scrolling Rows — full-bleed */}
+      {/* 4 Scrolling Rows — full-bleed */}
       <div className="relative z-10 flex flex-col gap-5">
         <ScrollRow projects={row1} direction="left" speed={45} />
         <ScrollRow projects={row2} direction="right" speed={50} />
         <ScrollRow projects={row3} direction="left" speed={42} />
+        <ScrollRow projects={CONSTRUCTION_PROJECTS} direction="right" speed={65} />
       </div>
     </section>
   );

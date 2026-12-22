@@ -162,6 +162,12 @@ function BookingModal({ isOpen, onClose }) {
                         <option value="Outdoor LED" style={{ background: '#1A1A1A', color: '#fff' }}>Outdoor LED Screens</option>
                         <option value="Video Wall" style={{ background: '#1A1A1A', color: '#fff' }}>Video Wall Installations</option>
                       </optgroup>
+                      <optgroup label="Construction Works" style={{ background: '#1A1A1A', color: '#F4A103' }}>
+                        <option value="Concrete Roads" style={{ background: '#1A1A1A', color: '#fff' }}>Concrete Roads</option>
+                        <option value="House Construction" style={{ background: '#1A1A1A', color: '#fff' }}>Houses</option>
+                        <option value="Industrial Construction" style={{ background: '#1A1A1A', color: '#fff' }}>Industrial Facilities</option>
+                        <option value="Other Construction" style={{ background: '#1A1A1A', color: '#fff' }}>Other Construction Work</option>
+                      </optgroup>
                     </select>
                     {errors.service && <p className="text-[#ef4444] text-xs mt-1 font-body">{errors.service}</p>}</div>
 

@@ -1,10 +1,10 @@
 # Interface Elevation Signs
 
-The business website for **Interface Elevation Signs**, a company with over 27 years in facade elevation, structural glazing, ACP cladding, LED displays and signage across India. Built as client work.
+The business website for **Interface Elevation Signs**, a company with over 27 years in facade elevation, structural glazing, ACP cladding, LED displays and signage across India. The company also builds houses, concrete roads and industrial facilities. Built as client work.
 
 ## Sections
 
-Animated intro, hero, about, services, horizontally scrolling project showcase, clients, why choose us, and a contact form.
+Animated intro, hero, about, services, construction, horizontally scrolling project showcase, clients, why choose us, and a contact form.
 
 ![Next.js](https://img.shields.io/badge/Next.js_14-000000?logo=nextdotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)

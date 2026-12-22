@@ -48,6 +48,18 @@ const IconDisplay = () => (
   </svg>
 );
 
+/* Crane/construction icon */
+const IconConstruction = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+    <path d="M6 22V3h2v19" />
+    <path d="M2 6h20" />
+    <path d="M8 3l12 3" />
+    <path d="M18 6v6" />
+    <rect x="15" y="12" width="6" height="4" />
+    <path d="M3 22h18" />
+  </svg>
+);
+
 const SERVICES = [
   {
     icon: <IconFacade />,
@@ -76,6 +88,14 @@ const SERVICES = [
     description: 'High-resolution LED display solutions for advertising, branding, and information boards with energy-efficient, vibrant display technology.',
     items: ['Indoor LED Displays', 'Outdoor LED Screens', 'Video Wall Installations'],
     accent: '#FFC947',
+  },
+  {
+    icon: <IconConstruction />,
+    title: 'Construction Works',
+    description: 'We carry out all types of construction work, from concrete roads and houses to industrial facilities.',
+    items: ['Concrete Roads', 'Houses', 'Industrial Facilities', 'Foundations, Columns & Roof Slabs', 'Brick & Block Work', 'Tiled Roofing', 'Compound Walls & Gates'],
+    accent: '#F4A103',
+    wide: true,
   },
 ];
 
@@ -111,7 +131,7 @@ function ServiceCard({ service, index, sectionRef }) {
   return (
     <div
       ref={cardRef}
-      className="service-card group relative rounded-[4px] overflow-hidden"
+      className={`service-card group relative rounded-[4px] overflow-hidden ${service.wide ? 'lg:col-span-2' : ''}`}
       style={{
         opacity: 0,
         background: 'linear-gradient(160deg, #1A1A1A 0%, #131313 100%)',
@@ -168,7 +188,7 @@ function ServiceCard({ service, index, sectionRef }) {
             opacity: expanded ? 1 : 0,
           }}
         >
-          <div ref={listRef} className="pt-4 border-t border-white/5">
+          <div ref={listRef} className={`pt-4 border-t border-white/5 ${service.wide ? 'lg:grid lg:grid-cols-2 lg:gap-x-10' : ''}`}>
             {service.items.map((item, i) => (
               <div key={item} className="service-item flex items-center gap-3 py-2.5 group/item">
                 <div className="flex-shrink-0 relative">

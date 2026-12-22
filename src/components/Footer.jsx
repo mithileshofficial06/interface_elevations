@@ -6,6 +6,7 @@ const QUICK_LINKS = [
   { label: 'Home', href: '#hero' },
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
+  { label: 'Construction', href: '#construction' },
   { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -73,7 +74,7 @@ export default function Footer() {
               Elevating Structures Since 1998
             </p>
             <p className="font-heading font-bold text-sm tracking-[0.2em] uppercase text-primary mb-4">
-              End-to-End Facade Solutions
+              Facade, Signage & Construction
             </p>
 
             {/* Social Icons */}

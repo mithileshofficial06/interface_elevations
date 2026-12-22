@@ -160,7 +160,7 @@ export default function About() {
               className="text-text-secondary font-body text-base md:text-lg leading-relaxed mb-6"
               style={{ opacity: 0 }}
             >
-              INTERFACE ELEVATION & SIGNS, led by M. P. Ganeshan, is a Chennai-based company with over 27 years of industry experience. We provide end-to-end solutions in facade elevation, structural glazing, signage, and architectural finishes.
+              INTERFACE ELEVATION & SIGNS, led by M. P. Ganeshan, is a Chennai-based company with over 27 years of industry experience. We provide end-to-end solutions in facade elevation, structural glazing, signage, and architectural finishes, and carry out construction work including concrete roads, houses, and industrial facilities.
             </p>
 
             <p

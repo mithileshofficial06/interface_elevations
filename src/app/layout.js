@@ -1,9 +1,9 @@
 import '@/styles/globals.css';
 
 export const metadata = {
-  title: 'Interface Elevation & Signs | Premium Facade & Signage Solutions, Chennai',
+  title: 'Interface Elevation & Signs | Construction, Facade & Signage, Chennai',
   description:
-    '27+ years of expertise in facade elevation, structural glazing, ACP cladding, LED displays and signage across India. Based in Chennai, serving Pan-India.',
+    '27+ years of expertise in facade elevation, structural glazing, ACP cladding, LED displays and signage across India. We also build houses, concrete roads and industrial facilities. Based in Chennai, serving Pan-India.',
   keywords: [
     'facade elevation Chennai',
     'signage solutions India',
@@ -15,14 +15,18 @@ export const metadata = {
     'HPL cladding',
     'glass elevation',
     'construction signage',
+    'construction company Chennai',
+    'house construction',
+    'concrete road construction',
+    'industrial building construction',
   ],
   metadataBase: new URL('https://interfaceelevationsandsigns.com'),
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Interface Elevation & Signs | Premium Facade & Signage Solutions',
-    description: '27+ years of expertise in facade elevation, structural glazing, ACP cladding, LED displays and signage across India.',
+    title: 'Interface Elevation & Signs | Construction, Facade & Signage',
+    description: '27+ years of expertise in facade elevation, structural glazing, ACP cladding, LED displays and signage across India. We also build houses, concrete roads and industrial facilities.',
     type: 'website',
     url: 'https://interfaceelevationsandsigns.com',
     siteName: 'Interface Elevation & Signs',
@@ -30,8 +34,8 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Interface Elevation & Signs | Premium Facade & Signage Solutions',
-    description: '27+ years of expertise in facade elevation, structural glazing, ACP cladding, and signage across India.',
+    title: 'Interface Elevation & Signs | Construction, Facade & Signage',
+    description: '27+ years of expertise in facade elevation, structural glazing, ACP cladding, and signage across India. We also build houses, concrete roads and industrial facilities.',
   },
   robots: {
     index: true,

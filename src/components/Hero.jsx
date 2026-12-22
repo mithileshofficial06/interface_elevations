@@ -322,7 +322,7 @@ export default function Hero() {
             {/* Section label with letter-spacing animation */}
             <div ref={labelRef} style={{ opacity: 0 }}>
               <span className="text-primary font-heading font-bold text-xs tracking-[0.25em] uppercase mb-2 inline-block">
-                End-to-End Facade Solutions
+                Facade, Signage &amp; Construction
               </span>
             </div>
 
@@ -351,7 +351,7 @@ export default function Hero() {
               className="mt-6 text-white/80 font-body text-base sm:text-lg md:text-xl font-light leading-relaxed max-w-xl"
               style={{ opacity: 0 }}
             >
-              Delivering high-quality facade, glazing, and signage solutions with precision, durability, and modern aesthetics. We specialize in customized designs tailored to your project requirements.
+              Delivering high-quality construction, facade, glazing, and signage solutions with precision, durability, and modern aesthetics. We specialize in customized designs tailored to your project requirements.
             </p>
 
             {/* CTA Buttons (#11, #12) */}
