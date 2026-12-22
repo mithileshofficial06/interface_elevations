@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -120,9 +121,13 @@ export default function WhyChooseUs() {
       </div>
 
       {/* Dark construction site background image overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1920&q=80)' }}
+      <Image
+        src="/images/construction/stage-columns.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        quality={60}
+        className="object-cover"
       />
       <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.85)' }} />
 

@@ -278,13 +278,16 @@ export default function Hero() {
     >
       {/* Background image with dark overlay + Ken Burns (#7) */}
       <div ref={bgRef} className="absolute inset-0 will-change-transform" style={{ top: '-10%', bottom: '-10%' }}>
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat ken-burns-bg"
-          style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=80)',
-          }}
+        <Image
+          src="/images/projects/d123.jpeg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          quality={60}
+          className="object-cover ken-burns-bg"
         />
-        <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.82)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.88) 50%, rgba(0,0,0,0.75) 100%)' }} />
       </div>
 
       {/* Industrial Grid lines */}
