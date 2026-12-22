@@ -126,6 +126,7 @@ export default function About() {
                     src={src}
                     alt={`M. P. Ganeshan - Founder ${idx + 1}`}
                     fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover rounded-sm"
                   />
                 </div>

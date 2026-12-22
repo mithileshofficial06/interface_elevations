@@ -445,7 +445,6 @@ export default function Hero() {
                         alt={`Project showcase ${i + 1}`}
                         fill
                         className="object-cover"
-                        priority={i === 0}
                         sizes="(max-width: 1024px) 100vw, 50vw"
                       />
                     )}

@@ -25,7 +25,7 @@ const ROWS = [
 ];
 
 /* ─── Single Project Card (#15 hover) ─── */
-function ProjectCard({ project, onOpen, wide = false, copy = false }) {
+function ProjectCard({ project, onOpen, near, wide = false, copy = false }) {
   return (
     <button
       type="button"
@@ -39,8 +39,9 @@ function ProjectCard({ project, onOpen, wide = false, copy = false }) {
         src={encodePath(project.image)}
         alt=""
         fill
-        sizes={wide ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' : '320px'}
-        loading="eager"
+        sizes={wide ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' : '(max-width: 767px) 213px, 320px'}
+        quality={65}
+        loading={near ? 'eager' : 'lazy'}
         className="project-image object-cover"
       />
       <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -69,7 +70,7 @@ function ProjectCard({ project, onOpen, wide = false, copy = false }) {
 }
 
 /* ─── Scrolling Row ─── */
-function ScrollRow({ projects, direction, speed, paused, onOpen }) {
+function ScrollRow({ projects, direction, speed, paused, near, onOpen }) {
   const trackRef = useRef(null);
   const tweenRef = useRef(null);
   const [held, setHeld] = useState(false);
@@ -110,9 +111,9 @@ function ScrollRow({ projects, direction, speed, paused, onOpen }) {
       onBlur={(e) => { setHeld(false); e.currentTarget.scrollLeft = 0; }}
     >
       <div ref={trackRef} className="flex gap-4 w-max">
-        {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} />)}
+        {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} near={near} />)}
         <div className="flex gap-4 motion-reduce:hidden" aria-hidden="true">
-          {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} copy />)}
+          {projects.map((project) => <ProjectCard key={project.image} project={project} onOpen={onOpen} near={near} copy />)}
         </div>
       </div>
     </div>
@@ -127,6 +128,7 @@ export default function Projects() {
   const labelRef = useRef(null);
   const [filter, setFilter] = useState('ALL');
   const [paused, setPaused] = useState(false);
+  const [near, setNear] = useState(false);
   const [openIndex, setOpenIndex] = useState(null);
 
   const showAll = filter === 'ALL';
@@ -157,6 +159,18 @@ export default function Projects() {
       }
     }, sectionRef);
     return () => ctx.revert();
+  }, []);
+
+  // Load the photos shortly before the section is reached. All at once, because the moving rows
+  // would otherwise slide cards into view before the browser had started loading them.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNear(true);
+      observer.disconnect();
+    }, { rootMargin: '1200px 0px' });
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
   }, []);
 
   // The section changes height, so the animations further down need new positions
@@ -210,11 +224,11 @@ export default function Projects() {
 
       {showAll ? (
         <div className="relative z-10 flex flex-col gap-5">
-          {ROWS.map((row, i) => <ScrollRow key={i} {...row} paused={paused || openIndex !== null} onOpen={openProject} />)}
+          {ROWS.map((row, i) => <ScrollRow key={i} {...row} near={near} paused={paused || openIndex !== null} onOpen={openProject} />)}
         </div>
       ) : (
         <div className="relative z-10 max-w-container mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {shown.map((project) => <ProjectCard key={project.image} project={project} onOpen={openProject} wide />)}
+          {shown.map((project) => <ProjectCard key={project.image} project={project} onOpen={openProject} near={near} wide />)}
         </div>
       )}
 

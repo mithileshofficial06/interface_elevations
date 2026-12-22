@@ -50,6 +50,7 @@ const BrandCard = forwardRef(function BrandCard({ src }, ref) {
           src={encoded}
           alt="Client logo"
           fill
+          sizes="200px"
           className="client-logo-img object-contain p-2 grayscale group-hover:grayscale-0"
         />
       </div>
