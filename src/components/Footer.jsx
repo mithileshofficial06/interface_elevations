@@ -1,15 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-
-const QUICK_LINKS = [
-  { label: 'Home', href: '#hero' },
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Construction', href: '#construction' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
-];
+import NAV_LINKS from '@/data/navigation';
 
 const SOCIAL_LINKS = [
   {
@@ -104,7 +96,7 @@ export default function Footer() {
               Quick Links
             </h4>
             <nav className="flex flex-col gap-3">
-              {QUICK_LINKS.map(link => (
+              {NAV_LINKS.map(link => (
                 <a
                   key={link.label}
                   href={link.href}
