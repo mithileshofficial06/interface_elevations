@@ -1,4 +1,5 @@
 import '@/styles/globals.css';
+import BUSINESS from '@/data/business';
 
 export const metadata = {
   title: 'Interface Elevation & Signs | Construction, Facade & Signage, Chennai',
@@ -56,6 +57,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-background text-text-primary font-body antialiased">
         {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BUSINESS) }} />
       </body>
     </html>
   );
