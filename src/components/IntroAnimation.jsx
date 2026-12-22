@@ -24,20 +24,28 @@ const NAV_OFFSET = 80;
    measures the page, so jump again after each measurement until the page has settled or the visitor takes over. */
 function holdAtLinkedSection() {
   const section = document.getElementById(window.location.hash.slice(1));
-  if (!section) return undefined;
+  const allowSmoothScroll = () => { document.documentElement.style.scrollBehavior = ''; }; // turned off in layout.js
+  if (!section) {
+    allowSmoothScroll();
+    return undefined;
+  }
 
   const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   let settled;
   const jump = () => window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - NAV_OFFSET, behavior: 'instant' });
+  const heightChange = new ResizeObserver(jump);
   const settle = () => { jump(); settled = setTimeout(stop, 1500); };
   function stop() {
     clearTimeout(settled);
+    heightChange.disconnect();
+    allowSmoothScroll();
     window.removeEventListener('load', settle);
     ScrollTrigger.removeEventListener('refresh', jump);
     inputs.forEach((name) => window.removeEventListener(name, stop));
   }
 
   ScrollTrigger.addEventListener('refresh', jump);
+  heightChange.observe(document.body);
   inputs.forEach((name) => window.addEventListener(name, stop, { passive: true }));
   if (document.readyState === 'complete') settle();
   else window.addEventListener('load', settle);

@@ -46,6 +46,8 @@ export const metadata = {
 
 // Runs before the page is drawn, so the intro never flashes when it should be skipped
 const SKIP_INTRO = `try {
+  // Go straight to a linked section. The browser's smooth scroll would still be moving when holdAtLinkedSection places the page.
+  if (location.hash) document.documentElement.style.scrollBehavior = 'auto';
   if (sessionStorage.getItem('introSeen') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches)
     document.documentElement.classList.add('skip-intro');
 } catch (e) {}`;
