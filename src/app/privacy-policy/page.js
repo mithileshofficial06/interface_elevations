@@ -37,7 +37,7 @@ export default function PrivacyPolicy() {
         </Section>
 
         <Section title="Who can see it">
-          <p>Enquiries are saved in a private Google Sheet. Only our team and the developer who looks after this website can open it.</p>
+          <p>Enquiries are saved in a private Google Sheet, and a copy is emailed to our business inbox. Only our team and the developer who looks after this website can see them.</p>
           <p>We do not sell your details. We share them only when your project needs it, or when the law requires it.</p>
         </Section>
 
