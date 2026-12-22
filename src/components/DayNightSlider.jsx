@@ -8,12 +8,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const LABEL = 'absolute bottom-4 px-3 py-1.5 bg-black/75 font-heading font-semibold text-xs tracking-[0.1em] uppercase pointer-events-none';
+const DRAG_PX = 6; // a finger must move this far sideways, so scrolling past does not move the line
 const SIZES = '(min-width: 1200px) 568px, (min-width: 768px) 50vw, 100vw';
 
 /* Two lined-up photos of one building. Dragging the handle uncovers more of the day or the night photo. */
 export default function DayNightSlider({ day, night }) {
   const boxRef = useRef(null);
   const tweenRef = useRef(null);
+  const dragRef = useRef(null);
   const [split, setSplit] = useState(50); // how much of the width shows the day photo, in percent
 
   // Sweeps once from day to half and half when it comes into view, to show that it moves
@@ -39,11 +41,27 @@ export default function DayNightSlider({ day, night }) {
     moveTo(((e.clientX - box.left) / box.width) * 100);
   };
 
+  const startDrag = (e) => {
+    const isMouse = e.pointerType === 'mouse';
+    if (isMouse) e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { x: e.clientX, y: e.clientY, active: isMouse };
+  };
+  const drag = (e) => {
+    const start = dragRef.current;
+    if (!start) return;
+    const sideways = Math.abs(e.clientX - start.x);
+    if (!start.active && sideways > DRAG_PX && sideways > Math.abs(e.clientY - start.y)) start.active = true;
+    if (start.active) moveToPointer(e);
+  };
+  const endDrag = () => { dragRef.current = null; };
+
   return (
     <div
       ref={boxRef}
-      onPointerDown={(e) => { if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId); }}
-      onPointerMove={(e) => { if (e.buttons) moveToPointer(e); }}
+      onPointerDown={startDrag}
+      onPointerMove={drag}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
       onClick={moveToPointer}
       className="relative aspect-[5/6] overflow-hidden select-none cursor-ew-resize touch-pan-y border border-primary/30 focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-primary"
     >
