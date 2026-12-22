@@ -3,6 +3,7 @@
 const PROJECT = '/images/projects';
 const WHATSAPP = `${PROJECT}/WhatsApp Image 2026-04-02 at`;
 const BUILD = '/images/construction';
+const THANGAMAYIL = '/images/thangamayil';
 
 const SERVICES = [
   {
@@ -22,6 +23,7 @@ const SERVICES = [
     ],
     quote: ['A photo of the building front', 'The rough width and height', 'The site location', 'The material or look you like, if you have one in mind'],
     photos: [
+      { image: `${THANGAMAYIL}/neelankarai-day.jpg`, alt: 'Thangamayil showroom with white leaf-pattern panels in a gold-coloured frame' },
       { image: `${PROJECT}/222.jpeg`, alt: 'Tanishq showroom with brown ribbed cladding and tall printed panels' },
       { image: `${WHATSAPP} 22.56.jpeg`, alt: 'Thangamayil showroom front with a gold lattice screen above the entrance' },
       { image: `${WHATSAPP} 22.57.01.jpeg`, alt: 'Reebok outlet with dark grey panel cladding' },
@@ -63,6 +65,7 @@ const SERVICES = [
     ],
     quote: ['Your logo or the wording for the sign', 'A photo of the place where it will go', 'The rough width and height', 'Whether it should light up at night'],
     photos: [
+      { image: `${THANGAMAYIL}/neelankarai-night.jpg`, alt: 'Thangamayil showroom at night with a lit logo, red letters and glowing panels' },
       { image: `${PROJECT}/21.jpeg`, alt: 'Zimson watch store at night with lit letters in English and Tamil' },
       { image: `${WHATSAPP} 22.56.48.jpeg`, alt: 'Jewellery showroom at night with a lit peacock logo and gold light lines' },
       { image: `${WHATSAPP} 22.56.49.jpeg`, alt: 'Titan World sign in raised white letters on a blue board' },
