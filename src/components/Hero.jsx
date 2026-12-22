@@ -331,10 +331,10 @@ export default function Hero() {
               className="font-heading font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl tracking-wider uppercase leading-tight will-change-transform"
               style={{ opacity: 0 }}
             >
-              <span className="hero-word inline-block text-white" style={{ opacity: 0 }}>INTERFACE </span>
-              <span className="hero-word inline-block text-primary" style={{ opacity: 0 }}>ELEVATIONS</span>
+              <span className="hero-word inline-block text-white" style={{ opacity: 0 }}>INTERFACE</span>{' '}
+              <span className="hero-word inline-block text-primary" style={{ opacity: 0 }}>ELEVATIONS</span>{' '}
               <br className="hidden md:block"/>
-              <span className="hero-word inline-block text-white" style={{ opacity: 0 }}>& </span>
+              <span className="hero-word inline-block text-white" style={{ opacity: 0 }}>&amp;</span>{' '}
               <span className="hero-word inline-block text-primary" style={{ opacity: 0 }}>SIGNS</span>
             </h1>
 
