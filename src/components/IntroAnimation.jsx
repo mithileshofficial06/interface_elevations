@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollToPlugin);
+gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
 const NAV_LINKS = [
   { label: 'Home', href: '#hero' },
@@ -16,13 +17,39 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
+const INTRO_MS = 1500;
+const NAV_OFFSET = 80;
+
+/* Opens a link such as /#contact at its section. ScrollTrigger resets the browser's own scroll each time it
+   measures the page, so jump again after each measurement until the page has settled or the visitor takes over. */
+function holdAtLinkedSection() {
+  const section = document.getElementById(window.location.hash.slice(1));
+  if (!section) return undefined;
+
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let settled;
+  const jump = () => window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - NAV_OFFSET, behavior: 'instant' });
+  const settle = () => { jump(); settled = setTimeout(stop, 1500); };
+  function stop() {
+    clearTimeout(settled);
+    window.removeEventListener('load', settle);
+    ScrollTrigger.removeEventListener('refresh', jump);
+    inputs.forEach((name) => window.removeEventListener(name, stop));
+  }
+
+  ScrollTrigger.addEventListener('refresh', jump);
+  inputs.forEach((name) => window.addEventListener(name, stop, { passive: true }));
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('load', settle);
+  return stop;
+}
+
 export default function IntroAnimation({ children }) {
   const wrapperRef = useRef(null);
   const introRef = useRef(null);
   const logoContainerRef = useRef(null);
   const navbarRef = useRef(null);
   const navbarLogoRef = useRef(null);
-  const scrollHintRef = useRef(null);
   const navLinksRef = useRef(null);
   const highlightRef = useRef(null);
   const transitionFired = useRef(false);
@@ -79,7 +106,7 @@ export default function IntroAnimation({ children }) {
     if (target) {
       gsap.to(window, {
         duration: 1,
-        scrollTo: { y: target, offsetY: 80 },
+        scrollTo: { y: target, offsetY: NAV_OFFSET },
         ease: 'power3.inOut',
       });
     }
@@ -93,12 +120,21 @@ export default function IntroAnimation({ children }) {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // Set by the script in layout.js: intro already seen this visit, reduced motion, or a link to a section
+      if (document.documentElement.classList.contains('skip-intro')) {
+        transitionFired.current = true;
+        gsap.set(introRef.current, { display: 'none' });
+        gsap.set(navbarRef.current, { opacity: 1, visibility: 'visible' });
+        gsap.set(contentRef.current, { opacity: 1 });
+        requestAnimationFrame(() => moveHighlight(0));
+        return holdAtLinkedSection();
+      }
+
       // PHASE 1: Logo entrance
       const entranceTl = gsap.timeline();
 
       gsap.set(introRef.current, { opacity: 1 });
       gsap.set(logoContainerRef.current, { opacity: 0, scale: 0.85 });
-      gsap.set(scrollHintRef.current, { opacity: 0 });
       gsap.set(navbarRef.current, { yPercent: -100, opacity: 0 });
 
       // Hide main content initially
@@ -124,50 +160,23 @@ export default function IntroAnimation({ children }) {
         '-=0.5'
       );
 
-      entranceTl.to(scrollHintRef.current, {
-        opacity: 1,
-        duration: 0.6,
-        ease: 'power2.out',
-      }, '-=0.3');
-
-      gsap.to(scrollHintRef.current, {
-        y: 8,
-        duration: 1.2,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        delay: 2,
-      });
-
-      // PHASE 2: Scroll-triggered transition
-      const wheelHandler = (e) => {
-        if (e.deltaY > 0 && !transitionFired.current) {
-          triggerTransition();
-        }
+      // PHASE 2: Open by itself, or sooner on a scroll, swipe, tap or key press
+      const openIntro = () => triggerTransition();
+      const openEvents = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+      openEvents.forEach((name) => window.addEventListener(name, openIntro, { passive: true }));
+      const autoOpen = setTimeout(openIntro, INTRO_MS);
+      const stopWaiting = () => {
+        clearTimeout(autoOpen);
+        openEvents.forEach((name) => window.removeEventListener(name, openIntro));
       };
-
-      let touchStartY = 0;
-      const touchStartHandler = (e) => {
-        touchStartY = e.touches[0].clientY;
-      };
-      const touchMoveHandler = (e) => {
-        const deltaY = touchStartY - e.touches[0].clientY;
-        if (deltaY > 30 && !transitionFired.current) {
-          triggerTransition();
-        }
-      };
-
-      window.addEventListener('wheel', wheelHandler, { passive: true });
-      window.addEventListener('touchstart', touchStartHandler, { passive: true });
-      window.addEventListener('touchmove', touchMoveHandler, { passive: true });
 
       function triggerTransition() {
         if (transitionFired.current) return;
         transitionFired.current = true;
 
-        window.removeEventListener('wheel', wheelHandler);
-        window.removeEventListener('touchstart', touchStartHandler);
-        window.removeEventListener('touchmove', touchMoveHandler);
+        stopWaiting();
+        entranceTl.kill();
+        try { sessionStorage.setItem('introSeen', '1'); } catch { /* storage blocked: the intro just plays again */ }
 
         const navLogoEl = navbarLogoRef.current;
         const introLogoEl = logoContainerRef.current;
@@ -183,7 +192,7 @@ export default function IntroAnimation({ children }) {
 
         const deltaX = navRect.left - introRect.left + (navRect.width - introRect.width) / 2;
         const deltaY = navRect.top - introRect.top + (navRect.height - introRect.height) / 2;
-        const scaleRatio = navRect.width / introRect.width;
+        const scaleRatio = navRect.width / introLogoEl.offsetWidth;
 
         // Ensure we're scrolled to the top so hero is visible
         window.scrollTo(0, 0);
@@ -198,25 +207,18 @@ export default function IntroAnimation({ children }) {
           },
         });
 
-        // 1. Hide scroll hint
-        transitionTl.to(scrollHintRef.current, {
-          opacity: 0,
-          y: 20,
-          duration: 0.25,
-          ease: 'power2.in',
-        });
-
-        // 2. Animate logo to navbar position
+        // 1. Animate logo to navbar position
         transitionTl.to(logoContainerRef.current, {
+          opacity: 1,
           x: deltaX,
           y: deltaY,
           scale: scaleRatio,
           filter: 'drop-shadow(0 0 0px rgba(244, 161, 3, 0))',
           duration: 1.2,
           ease: 'power2.inOut',
-        }, '-=0.05');
+        });
 
-        // 3. Simultaneously reveal the main content (hero) behind the fading overlay
+        // 2. Simultaneously reveal the main content (hero) behind the fading overlay
         if (contentRef.current) {
           transitionTl.to(contentRef.current, {
             opacity: 1,
@@ -225,14 +227,14 @@ export default function IntroAnimation({ children }) {
           }, '-=0.8');
         }
 
-        // 4. Fade out intro overlay background
+        // 3. Fade out intro overlay background
         transitionTl.to(introRef.current, {
           backgroundColor: 'rgba(11, 11, 11, 0)',
           duration: 0.6,
           ease: 'power2.inOut',
         }, '-=0.7');
 
-        // 5. Show navbar
+        // 4. Show navbar
         transitionTl.fromTo(navbarRef.current,
           { yPercent: -100, opacity: 0, visibility: 'visible' },
           {
@@ -244,7 +246,7 @@ export default function IntroAnimation({ children }) {
           '-=0.55'
         );
 
-        // 6. Fade out entire intro overlay (grid, vignette, etc.)
+        // 5. Fade out entire intro overlay (grid, vignette, etc.)
         transitionTl.to(introRef.current, {
           opacity: 0,
           duration: 0.3,
@@ -255,9 +257,7 @@ export default function IntroAnimation({ children }) {
       document.body.style.overflow = 'hidden';
 
       return () => {
-        window.removeEventListener('wheel', wheelHandler);
-        window.removeEventListener('touchstart', touchStartHandler);
-        window.removeEventListener('touchmove', touchMoveHandler);
+        stopWaiting();
         document.body.style.overflow = '';
       };
     }, wrapperRef);
@@ -440,7 +440,7 @@ export default function IntroAnimation({ children }) {
       {/* FIXED NAVBAR (hidden initially) */}
       <nav
         ref={navbarRef}
-        className="fixed top-0 left-0 right-0 z-[100] border-b border-white/5"
+        className="site-nav fixed top-0 left-0 right-0 z-[100] border-b border-white/5"
         style={{ opacity: 0, visibility: 'hidden', transition: 'background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease' }}
       >
         <div className="max-w-container mx-auto flex items-center justify-between px-6 py-3">
@@ -567,7 +567,7 @@ export default function IntroAnimation({ children }) {
       {/* INTRO OVERLAY (centered logo) */}
       <div
         ref={introRef}
-        className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background"
+        className="intro-overlay fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background"
       >
         <div className="absolute inset-0" aria-hidden="true">
           <div
@@ -599,25 +599,10 @@ export default function IntroAnimation({ children }) {
           />
         </div>
 
-        <div
-          ref={scrollHintRef}
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10"
-          style={{ opacity: 0 }}
-        >
-          <span className="text-text-muted text-[11px] tracking-[0.35em] uppercase font-medium">
-            Scroll to explore
-          </span>
-          <div className="flex flex-col items-center gap-1">
-            <div className="w-[1px] h-6 bg-gradient-to-b from-primary/60 to-transparent" />
-            <svg className="w-4 h-4 text-primary/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7" />
-            </svg>
-          </div>
-        </div>
       </div>
 
       {/* MAIN CONTENT — no spacer, content starts immediately */}
-      <div ref={contentRef} className="relative" style={{ opacity: 0 }}>
+      <div ref={contentRef} className="site-content relative" style={{ opacity: 0 }}>
         {children}
       </div>
 

@@ -44,10 +44,17 @@ export const metadata = {
   },
 };
 
+// Runs before the page is drawn, so the intro never flashes when it should be skipped
+const SKIP_INTRO = `try {
+  if (sessionStorage.getItem('introSeen') || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches)
+    document.documentElement.classList.add('skip-intro');
+} catch (e) {}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SKIP_INTRO }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

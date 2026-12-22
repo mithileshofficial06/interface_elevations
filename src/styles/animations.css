@@ -432,3 +432,14 @@
 .nav-logo-hover:hover {
   transform: scale(1.05);
 }
+
+/* ===== INTRO SKIPPED ===== */
+.skip-intro .intro-overlay {
+  display: none !important;
+}
+
+.skip-intro .site-nav,
+.skip-intro .site-content {
+  opacity: 1 !important;
+  visibility: visible !important;
+}

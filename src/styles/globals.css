@@ -16,6 +16,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-anchor: none; /* the browser's scroll adjustment reacts to our animations and pulls the page away from linked sections */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
