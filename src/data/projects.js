@@ -1,4 +1,6 @@
 const PROJECTS = [
+  { image: '/images/thangamayil/neelankarai-night.jpg', title: 'Thangamayil Showroom', location: 'Neelankarai, Chennai', category: 'FACADE' },
+  { image: '/images/thangamayil/pallikaranai-scaffolding.jpg', title: 'Thangamayil Showroom in Progress', location: 'Pallikaranai, Chennai', category: 'FACADE' },
   { image: '/images/projects/1`2`12`12.jpeg', title: 'Commercial Complex Facade', location: 'Anna Nagar, Chennai', category: 'FACADE' },
   { image: '/images/projects/21.jpeg', title: 'Retail Store Glazing', location: 'T. Nagar, Chennai', category: 'GLAZING' },
   { image: '/images/projects/222.jpeg', title: 'Corporate Office Elevation', location: 'Guindy, Chennai', category: 'FACADE' },
