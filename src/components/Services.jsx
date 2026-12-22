@@ -66,6 +66,7 @@ const SERVICES = [
     title: 'Facade & Elevation Works',
     description: 'We design and execute premium facade elevations that enhance the visual appeal and structural performance of commercial and residential buildings.',
     items: ['Facade Elevation', 'Structural Glazing', 'Glass Elevation', 'Wood Engraving Elevation'],
+    pages: [['Facade elevation', 'facade-cladding'], ['Structural glazing', 'structural-glazing']],
     accent: '#F4A103',
   },
   {
@@ -73,6 +74,7 @@ const SERVICES = [
     title: 'Structures & Signages',
     description: 'From illuminated signboards to large-scale structural signage, we deliver impactful branding solutions engineered for visibility and durability.',
     items: ['MS (Mild Steel) Structures', 'Stainless Steel & Acrylic Signages', 'Connecting Bridges', 'MS & SS Grills'],
+    pages: [['Signage and structures', 'signage']],
     accent: '#FFB92E',
   },
   {
@@ -80,6 +82,7 @@ const SERVICES = [
     title: 'Cladding & Elevation Materials',
     description: 'We work with a wide range of premium materials selected for weather resistance, aesthetics, and longevity.',
     items: ['ACP (Aluminium Composite Panel)', 'Aluminium Cladding', 'HPL (High Pressure Laminate)', 'Fundermax Panels', 'Stone Lamp & Stone Veneer', 'GRP (Glass Reinforced Plastic)', 'GRC (Glass Reinforced Concrete)', 'Styrofoam Elevation'],
+    pages: [['Cladding', 'facade-cladding']],
     accent: '#E8930C',
   },
   {
@@ -87,6 +90,7 @@ const SERVICES = [
     title: 'LED Screens & Video Walls',
     description: 'High-resolution LED display solutions for advertising, branding, and information boards with energy-efficient, vibrant display technology.',
     items: ['Indoor LED Displays', 'Outdoor LED Screens', 'Video Wall Installations'],
+    pages: [['LED screens', 'led-displays']],
     accent: '#FFC947',
   },
   {
@@ -94,6 +98,7 @@ const SERVICES = [
     title: 'Construction Works',
     description: 'We carry out all types of construction work, from concrete roads and houses to industrial facilities.',
     items: ['Concrete Roads', 'Houses', 'Industrial Facilities', 'Foundations, Columns & Roof Slabs', 'Brick & Block Work', 'Tiled Roofing', 'Compound Walls & Gates'],
+    pages: [['Construction', 'construction']],
     accent: '#F4A103',
     wide: true,
   },
@@ -226,6 +231,14 @@ function ServiceCard({ service, index, sectionRef }) {
             <polyline points="12 5 19 12 12 19" />
           </svg>
         </button>
+
+        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-body text-sm">
+          {service.pages.map(([label, slug]) => (
+            <a key={slug} href={`/services/${slug}`} className="text-text-secondary underline underline-offset-4 decoration-primary/50 hover:text-primary transition-colors duration-300">
+              {label}: details and photos
+            </a>
+          ))}
+        </p>
       </div>
     </div>
   );
