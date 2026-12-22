@@ -8,6 +8,7 @@ import ProjectsHorizontal from '@/components/ProjectsHorizontal';
 import Clients from '@/components/Clients';
 import Contact from '@/components/ContactForm';
 import Footer from '@/components/Footer';
+import VisitTracking from '@/components/VisitTracking';
 
 export default function Home() {
   return (
@@ -23,6 +24,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <VisitTracking />
     </IntroAnimation>
   );
 }
