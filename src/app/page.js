@@ -1,6 +1,7 @@
 import IntroAnimation from '@/components/IntroAnimation';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
+import MajorProject from '@/components/MajorProject';
 import Services from '@/components/Services';
 import Construction from '@/components/Construction';
 import WhyChooseUs from '@/components/WhyChooseUs';
@@ -16,6 +17,7 @@ export default function Home() {
       <main>
         <Hero />
         <About />
+        <MajorProject />
         <Services />
         <Construction />
         <WhyChooseUs />
